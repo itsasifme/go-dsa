@@ -1,18 +1,38 @@
+// Depth-first search (DFS): go as deep as you can, then back up.
+//
+// Start at one vertex, mark it visited, then jump to its first unvisited
+// neighbor and do the same from there. When a vertex has no unvisited
+// neighbors left, step back and try the next one. The recursion does the
+// "stepping back" for free. Marking vertices stops it from going in circles.
+//
+// Cost: O(vertices + edges), every vertex and edge is looked at once. The
+// recursion can go as deep as the number of vertices.
+//
+// Real use:
+//   - Finding a path through a maze, detecting cycles, topological sort
+//     (ordering tasks that depend on each other).
+//
+// Run: go run ./08-graph/03-dfs
 package main
 
 import "fmt"
 
+// Vertex is one entry in a neighbor list: a neighbor's number and the next
+// entry.
 type Vertex struct {
 	data int
 	next *Vertex
 }
 
+// Graph holds one neighbor list per vertex, and visited marks the vertices
+// DFS has reached (1 = visited).
 type Graph struct {
 	visited  []int
 	adjList  []*Vertex
 	capacity int
 }
 
+// createGraph makes a graph with capacity vertices and no edges.
 func createGraph(capacity int) *Graph {
 	return &Graph{
 		visited:  make([]int, capacity),
@@ -21,6 +41,7 @@ func createGraph(capacity int) *Graph {
 	}
 }
 
+// createVertex makes a list entry for vertex v.
 func (g *Graph) createVertex(v int) *Vertex {
 	return &Vertex{
 		data: v,
@@ -28,6 +49,8 @@ func (g *Graph) createVertex(v int) *Vertex {
 	}
 }
 
+// addEdge joins src and dest in both directions. It returns false for
+// vertices that don't exist.
 func (g *Graph) addEdge(src, dest int) bool {
 
 	if src < 0 || src >= g.capacity || dest < 0 || dest >= g.capacity {
@@ -48,6 +71,7 @@ func (g *Graph) addEdge(src, dest int) bool {
 	return true
 }
 
+// printGraph prints each vertex with its list of neighbors.
 func (g *Graph) printGraph() {
 	for v := 0; v < g.capacity; v++ {
 		current := g.adjList[v]
@@ -61,6 +85,8 @@ func (g *Graph) printGraph() {
 	fmt.Println()
 }
 
+// dfs visits start, then recurses into each neighbor not visited yet,
+// printing vertices in the order it reaches them.
 func (g *Graph) dfs(start int) {
 	g.visited[start] = 1
 
@@ -77,6 +103,7 @@ func (g *Graph) dfs(start int) {
 	}
 }
 
+// main builds a small graph, prints it, and runs DFS from vertex 0.
 func main() {
 	g := createGraph(5)
 	fmt.Print(g)
