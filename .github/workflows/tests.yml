@@ -1,0 +1,35 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Format
+        run: |
+          go fmt ./...
+          git diff --exit-code
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...
+
+      # Every example is a small program, so run each one and fail if it crashes.
+      - name: Run examples
+        run: |
+          for dir in $(go list -f '{{.Dir}}' ./...); do
+            echo "::group::${dir#$PWD/}"
+            timeout 20 go run "$dir"
+            echo "::endgroup::"
+          done
