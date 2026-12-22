@@ -1,16 +1,36 @@
+// Binary search tree (BST): smaller values go left, bigger values go right.
+//
+// For every node, everything in its left subtree is smaller and everything
+// in its right subtree is bigger or equal. So a search only goes down one
+// path, halving the tree each step, like binary search (09-searching). An
+// inorder walk prints the values sorted.
+//
+// Deleting has three cases:
+//   - no children: just remove the node
+//   - one child: the child takes the node's place
+//   - two children: copy in the next bigger value (the smallest in the right
+//     subtree, called the inorder successor), then delete that one instead
+//
+// Cost: search, insert and delete are O(height). That's O(log n) for a
+// balanced tree, but O(n) if values arrive sorted and the tree becomes one
+// long line. Self-balancing trees (AVL, red-black) fix that.
+//
+// Run: go run ./06-binary-tree/06-binary-search-tree
 package main
 
 import (
 	"fmt"
 )
 
+// Node is one node in the tree: a value and pointers to its left and right
+// children. A nil child means there is none.
 type Node struct {
 	data  int
 	left  *Node
 	right *Node
 }
 
-// Create a node
+// createNode makes a node with no children.
 func createNode(item int) *Node {
 	return &Node{
 		data:  item,
@@ -19,7 +39,7 @@ func createNode(item int) *Node {
 	}
 }
 
-// InorderTraversal Traversal
+// inorderTraversal prints the tree in sorted order (left, root, right).
 func inorderTraversal(root *Node) {
 	if root != nil {
 		// Traverse left
@@ -33,6 +53,8 @@ func inorderTraversal(root *Node) {
 	}
 }
 
+// search reports whether data is in the tree, going left or right at each
+// node.
 func search(root *Node, data int) bool {
 	if root == nil {
 		return false
@@ -45,7 +67,8 @@ func search(root *Node, data int) bool {
 	}
 }
 
-// Insert a node
+// insert adds data in its sorted place and returns the root. An empty tree
+// returns the new node as the root.
 func insert(root *Node, data int) *Node {
 	// Return a new node if the tree is empty
 	if root == nil {
@@ -62,7 +85,7 @@ func insert(root *Node, data int) *Node {
 	return root
 }
 
-// Find the inorder successor
+// findInorderSuccessor returns the smallest node under node: keep going left.
 func findInorderSuccessor(node *Node) *Node {
 	current := node
 
@@ -74,7 +97,7 @@ func findInorderSuccessor(node *Node) *Node {
 	return current
 }
 
-// Deleting a node
+// deleteNode removes data from the tree and returns the new root.
 func deleteNode(root *Node, data int) *Node {
 	// Return if the tree is empty
 	if root == nil {
@@ -90,11 +113,9 @@ func deleteNode(root *Node, data int) *Node {
 		// If the node is with only one child or no child
 		if root.left == nil {
 			temp := root.right
-			root = nil
 			return temp
 		} else if root.right == nil {
 			temp := root.left
-			root = nil
 			return temp
 		}
 
@@ -110,6 +131,8 @@ func deleteNode(root *Node, data int) *Node {
 	return root
 }
 
+// main inserts 8 values, prints them sorted, deletes one, prints again, and
+// searches for a value.
 func main() {
 	var root *Node
 	root = insert(root, 8)

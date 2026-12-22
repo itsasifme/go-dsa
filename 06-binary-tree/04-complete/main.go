@@ -1,20 +1,30 @@
-//? Complete binary tree
-// A complete binary tree is a binary tree in which all the levels are completely filled except possibly the lowest one, which is filled from the left.
-
-// A complete binary tree is just like a full binary tree, but with two major differences
-// All the leaf elements must lean towards the left.
-// The last leaf element might not have a right sibling i.e. a complete binary tree doesn't have to be a full binary tree.
-
+// Complete binary tree: every level is full except maybe the last, which is
+// filled from the left.
+//
+// This is the shape a heap uses (07-heap). Because there are no gaps, the
+// tree fits in an array: the children of index i are at 2i+1 and 2i+2.
+//
+// The check uses that idea. Number the nodes as if they were in an array.
+// In a complete tree of n nodes, every index is below n. A gap pushes some
+// node's index to n or higher.
+//
+// Cost: each traversal visits every node once, O(n). The stack goes as deep as
+// the tree is tall. The check is O(n) too.
+//
+// Run: go run ./06-binary-tree/04-complete
 package main
 
 import "fmt"
 
+// Node is one node in the tree: a value and pointers to its left and right
+// children. A nil child means there is none.
 type Node struct {
 	data  int
 	left  *Node
 	right *Node
 }
 
+// createNode makes a node with no children.
 func createNode(data int) *Node {
 	return &Node{
 		data:  data,
@@ -23,6 +33,7 @@ func createNode(data int) *Node {
 	}
 }
 
+// insertLeft sets the left child. It returns false if there already is one.
 func insertLeft(rootNode *Node, leftNode *Node) bool {
 	if rootNode.left != nil {
 		fmt.Println("This node already assigned")
@@ -34,6 +45,7 @@ func insertLeft(rootNode *Node, leftNode *Node) bool {
 	return true
 }
 
+// insertRight sets the right child. It returns false if there already is one.
 func insertRight(rootNode *Node, rightNode *Node) bool {
 	if rootNode.right != nil {
 		fmt.Println("This node already assigned")
@@ -45,6 +57,8 @@ func insertRight(rootNode *Node, rightNode *Node) bool {
 	return true
 }
 
+// preorderTraversal prints the node, then its left subtree, then its right
+// (root, left, right).
 func preorderTraversal(tree *Node) {
 	fmt.Print("->", tree.data)
 
@@ -57,6 +71,8 @@ func preorderTraversal(tree *Node) {
 	}
 }
 
+// inorderTraversal prints the left subtree, then the node, then the right
+// (left, root, right).
 func inorderTraversal(tree *Node) {
 	if tree.left != nil {
 		inorderTraversal(tree.left)
@@ -69,6 +85,8 @@ func inorderTraversal(tree *Node) {
 	}
 }
 
+// postorderTraversal prints the left subtree, then the right, then the node
+// (left, right, root).
 func postorderTraversal(tree *Node) {
 	if tree.left != nil {
 		postorderTraversal(tree.left)
@@ -81,7 +99,7 @@ func postorderTraversal(tree *Node) {
 	fmt.Print("->", tree.data)
 }
 
-// Count the number of nodes
+// totalNodes counts the nodes in the tree.
 func totalNodes(root *Node) int {
 	if root == nil {
 		return 0
@@ -90,7 +108,7 @@ func totalNodes(root *Node) int {
 	return 1 + totalNodes(root.left) + totalNodes(root.right)
 }
 
-// Check if the tree is a complete binary tree
+// isCompleteBinaryTree reports whether the tree is complete.
 func isCompleteBinaryTree(root *Node) bool {
 	if root == nil {
 		return true
@@ -102,6 +120,8 @@ func isCompleteBinaryTree(root *Node) bool {
 	return checkComplete(root, totalNodes, 0)
 }
 
+// checkComplete gives root the array index index, and its children 2*index+1
+// and 2*index+2. It fails if any index reaches totalNodes.
 func checkComplete(root *Node, totalNodes, index int) bool {
 	// Check if the tree is complete
 	if root == nil {
@@ -115,6 +135,7 @@ func checkComplete(root *Node, totalNodes, index int) bool {
 	return checkComplete(root.left, totalNodes, 2*index+1) && checkComplete(root.right, totalNodes, 2*index+2)
 }
 
+// main builds a complete tree, prints it, and checks that it is complete.
 func main() {
 	root := createNode(1)
 	node2 := createNode(2)
