@@ -12,14 +12,14 @@ Data structures and algorithms in Go, with runnable examples for linked lists, t
 
 ---
 
-Each example is a small `main` program in its own folder, so you can run it on its own. Some topics also have a `notes.txt` with short notes.
+Each example is a small `main` program in its own folder, so you can run it on its own. The comment at the top of each file explains the idea, its cost in Big-O and where it is used in real code. Some topics also have a `notes.txt` with short notes.
 
 ## Topics
 
 | Topic | Folder | Examples |
 |---|---|---|
 | Stack | [`01-stack`](01-stack) | Fixed-size stack, slice stack, slice with a length counter |
-| Queue | [`02-queue`](02-queue) | Simple queue and circular queues |
+| Queue | [`02-queue`](02-queue) | Simple queue, circular queue (ring buffer) and slice queues |
 | Linked list | [`03-linked-list`](03-linked-list) | Singly, doubly (with and without tail) and circular |
 | Hash map | [`04-hash-map`](04-hash-map) | Separate chaining, linear probing, quadratic probing, double hashing, Go's built-in map |
 | Recursion | [`05-recursion`](05-recursion) | Tail, head and tree recursion |
