@@ -1,16 +1,32 @@
+// Stack as a plain slice type, with no size limit.
+//
+// Stack is just []int with methods. append grows the slice when it runs out
+// of room, so the stack is never full. The methods take a pointer (*Stack)
+// because append and reslicing change the slice header, and the caller must
+// see that change.
+//
+// Cost: push is O(1) on average (append sometimes copies to a bigger array),
+// pop and peek are O(1).
+//
+// Real use:
+//   - This is how stacks are usually written in Go: a slice and append.
+//
+// Run: go run ./01-stack/03-slice
 package main
 
 import "fmt"
 
+// Stack is a slice used as a stack. The last element is the top.
 type Stack []int
 
-// Add an element to the top of a stack
+// push appends item to the top. The slice grows as needed.
 func (s *Stack) push(item int) {
 	*s = append(*s, item)
 	fmt.Printf("%d has pushed to the stack and updated stack is %v \n", item, *s)
 }
 
-// Remove an element from the top of a stack
+// pop removes the top item and returns it. It returns -1 and false if the
+// stack is empty.
 func (s *Stack) pop() (int, bool) {
 	item := -1
 	if s.isEmpty() {
@@ -26,7 +42,8 @@ func (s *Stack) pop() (int, bool) {
 	return item, true
 }
 
-// Get the value of the top element without removing it
+// peek returns the top item without removing it. It returns -1 and false if
+// the stack is empty.
 func (s *Stack) peek() (int, bool) {
 	if s.isEmpty() {
 		fmt.Println("There is no peek element as the stack is empty!")
@@ -41,11 +58,13 @@ func (s *Stack) peek() (int, bool) {
 	return item, true
 }
 
-// Check if the stack is empty
+// isEmpty reports whether the stack has no items.
 func (s *Stack) isEmpty() bool {
 	return len(*s) == 0
 }
 
+// main pushes 10 items, pops one more than it pushed to show the empty
+// case, then pushes 10 again.
 func main() {
 	var stack Stack // Declare a stack using a slice
 	// stack := Stack{} // Alternative declaration

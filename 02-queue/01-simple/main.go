@@ -1,15 +1,28 @@
-/* ------------------------------ Simple Queue ------------------------------ */
-// In a simple queue, insertion takes place at the tail and removal occurs at the head. It strictly follows the FIFO (First in First out) rule.
-
+// Simple queue on a fixed-size array: first in, first out (FIFO).
+//
+// A queue is like a line at a shop. New items join at the back (enqueue) and
+// leave from the front (dequeue). This version keeps two indexes: head is
+// the front item and tail is the next free slot. Both only move forward.
+//
+// Problem: slots before head are never reused. After a few dequeues the
+// queue can say "full" while it has free room at the front. It only starts
+// over when it is completely empty. 02-circular fixes this.
+//
+// Cost: enqueue, dequeue and peek are O(1). Memory is O(capacity).
+//
+// Run: go run ./02-queue/01-simple
 package main
 
 import "fmt"
 
+// Queue holds the items in a fixed-size slice. head is the index of the front
+// item and tail is the index of the next free slot.
 type Queue struct {
 	items                []int
 	capacity, head, tail int
 }
 
+// newQueue makes an empty queue that can hold capacity items.
 func newQueue(capacity int) Queue {
 	return Queue{
 		items:    make([]int, capacity),
@@ -19,7 +32,7 @@ func newQueue(capacity int) Queue {
 	}
 }
 
-// Add an element to the end of the queue
+// enqueue adds item at the back. It returns false if the queue is full.
 func (q *Queue) enqueue(item int) bool {
 	if q.isFull() {
 		fmt.Println("Queue is full, unable to push element:", item)
@@ -34,7 +47,8 @@ func (q *Queue) enqueue(item int) bool {
 	return true
 }
 
-// Remove an element from the front of the queue
+// dequeue removes the front item and returns it. It returns 0 and false if
+// the queue is empty.
 func (q *Queue) dequeue() (int, bool) {
 	item := 0
 
@@ -52,7 +66,8 @@ func (q *Queue) dequeue() (int, bool) {
 	return item, true
 }
 
-// Get the value of the front of the queue without removing it
+// peek returns the front item without removing it. It returns 0 and false
+// if the queue is empty.
 func (q *Queue) peek() (int, bool) {
 	if q.isEmpty() {
 		fmt.Println("There is no peek element as the queue is empty!")
@@ -66,12 +81,14 @@ func (q *Queue) peek() (int, bool) {
 	return item, true
 }
 
-// Check if the queue is empty
+// isEmpty reports whether the queue has no items.
 func (q *Queue) isEmpty() bool {
 	return q.head == q.tail
 }
 
-// Check if the queue is full
+// isFull reports whether tail has reached the end of the slice. When the
+// queue is empty it moves head and tail back to 0, so the slots can be used
+// again.
 func (q *Queue) isFull() bool {
 	if q.isEmpty() {
 		q.tail = 0
@@ -83,6 +100,8 @@ func (q *Queue) isFull() bool {
 	return q.tail == q.capacity
 }
 
+// main fills the queue past its limit, empties it past zero, and shows a
+// message for each edge case.
 func main() {
 	queue := newQueue(5)
 

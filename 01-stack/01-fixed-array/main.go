@@ -1,12 +1,29 @@
+// Stack with a fixed-size array: last in, first out (LIFO).
+//
+// A stack is like a pile of plates. You add (push) and take (pop) only from
+// the top. This version makes one slice of a fixed size up front and keeps a
+// "top" index that points to the next free slot. Popped slots are set back
+// to 0, so the printed slice shows what's really left.
+//
+// Cost: push, pop and peek are O(1). Memory is O(capacity), even when empty.
+//
+// Real use:
+//   - Undo history, the browser back button, and the call stack itself.
+//   - Checking matching brackets in code or JSON.
+//
+// Run: go run ./01-stack/01-fixed-array
 package main
 
 import "fmt"
 
+// Stack holds the items in a fixed-size slice. top is the index of the next
+// free slot, so it is also the number of items.
 type Stack struct {
 	items         []int
 	capacity, top int
 }
 
+// newStack makes an empty stack that can hold capacity items.
 func newStack(capacity int) Stack {
 	return Stack{
 		items:    make([]int, capacity),
@@ -15,7 +32,7 @@ func newStack(capacity int) Stack {
 	}
 }
 
-// Add an element to the top of a stack
+// push adds item to the top. It returns false if the stack is full.
 func (s *Stack) push(item int) bool {
 	if s.isFull() {
 		fmt.Println("Stack is full, unable to push element:", item)
@@ -30,7 +47,7 @@ func (s *Stack) push(item int) bool {
 	return true
 }
 
-// Remove an element from the top of a stack
+// pop removes the top item and returns it. It returns false if the stack is empty.
 func (s *Stack) pop() (int, bool) {
 	item := 0
 
@@ -47,7 +64,8 @@ func (s *Stack) pop() (int, bool) {
 	return item, true
 }
 
-// Get the value of the top element without removing it
+// peek returns the top item without removing it. It returns false if the
+// stack is empty.
 func (s *Stack) peek() (int, bool) {
 	if s.isEmpty() {
 		fmt.Println("There is no peek element as the stack is empty!")
@@ -61,16 +79,18 @@ func (s *Stack) peek() (int, bool) {
 	return item, true
 }
 
-// Check if the stack is empty
+// isEmpty reports whether the stack has no items.
 func (s *Stack) isEmpty() bool {
 	return s.top == 0
 }
 
-// Check if the stack is full
+// isFull reports whether every slot is used.
 func (s *Stack) isFull() bool {
 	return s.top == s.capacity
 }
 
+// main fills the stack past its limit, empties it past zero, then fills it
+// again, so every edge case prints a message.
 func main() {
 	stack := newStack(5)
 
