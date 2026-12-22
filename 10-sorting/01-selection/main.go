@@ -1,14 +1,13 @@
-// TODO Problem-1: Selection Sort
-
-// Selection sort is a simple and efficient sorting algorithm
-// Selection sort works by repeatedly selecting the smallest (or largest) element
-// from the unsorted portion of the list and moving it to the sorted portion of the list.
-
-// Procedures
-// It sorts from left to right
-// First loop will run n-1 times, and will start from 0th index to (n-1)th index
-// Second loop will run maximum of [(n-1), (n-2), (n-3), (n-4), ..., 1] times, and will start from 1st index to nth index
-
+// Selection sort: find the smallest item and put it first, then repeat.
+//
+// The slice has a sorted part on the left that grows by one each round.
+// Each round scans the unsorted part for the smallest item and swaps it to
+// the front of that part.
+//
+// Cost: O(n^2) time in every case, even if the slice is already sorted.
+// O(1) memory. It makes at most n-1 swaps, the fewest of the simple sorts.
+//
+// Run: go run ./10-sorting/01-selection
 package main
 
 import "fmt"
@@ -16,26 +15,28 @@ import "fmt"
 // *Time complexity of the Selection Sort is O(n^2) [Quadratic]
 // *Space complexity of the Selection Sort is O(1)
 
+// selectionSort sorts array in place, smallest first, and returns it.
 func selectionSort(array []int) []int {
 	n := len(array)
 
 	for i := 0; i < n-1; i++ {
-		min_idx := i
+		minIdx := i
 		for j := i + 1; j < n; j++ {
-			if array[min_idx] > array[j] {
-				min_idx = j
+			if array[minIdx] > array[j] {
+				minIdx = j
 			}
 		}
 
-		if i != min_idx {
+		if i != minIdx {
 			// Swap
-			array[i], array[min_idx] = array[min_idx], array[i]
+			array[i], array[minIdx] = array[minIdx], array[i]
 		}
 	}
 
 	return array
 }
 
+// main sorts a small slice and prints it before and after.
 func main() {
 	arr := []int{4, 9, 2, 1, 5}
 

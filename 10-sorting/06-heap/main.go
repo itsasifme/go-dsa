@@ -1,7 +1,21 @@
+// Heap sort: build a max heap, then keep moving the biggest item to the end.
+//
+// First turn the slice into a max heap (07-heap) in place. The biggest item
+// is now at index 0. Swap it with the last item, shrink the heap by one,
+// and let the new root sink to its place. Repeat until the heap is empty.
+//
+// Cost: O(n log n) time in every case, O(1) memory. Not stable.
+//
+// Real use:
+//   - When you need a guaranteed O(n log n) with no extra memory. Go's
+//     pdqsort falls back to heap sort if quick sort keeps going badly.
+//
+// Run: go run ./10-sorting/06-heap
 package main
 
 import "fmt"
 
+// heapSort sorts arr in place, smallest first.
 func heapSort(arr []int) {
 	n := len(arr)
 
@@ -20,6 +34,8 @@ func heapSort(arr []int) {
 	}
 }
 
+// heapify lets arr[i] sink until it is bigger than both children, looking
+// only at the first n items.
 func heapify(arr []int, n, i int) {
 	largest := i
 	left := 2*i + 1
@@ -40,6 +56,7 @@ func heapify(arr []int, n, i int) {
 	}
 }
 
+// main sorts a small slice and prints it before and after.
 func main() {
 	arr := []int{12, 11, 13, 5, 6, 7}
 	fmt.Println("Original array:", arr)

@@ -1,31 +1,27 @@
-// TODO Problem-3: Insertion Sort
-
-// Insertion sort is a simple sorting algorithm that works similar to the way you sort playing cards in your hands.
-// The array is virtually split into a sorted and an unsorted part.
-// Values from the unsorted part are picked and placed at the correct position in the sorted part.
-
-// Algorithm
-// To sort an array of size n in ascending order:
-// 1: Iterate from array[1] to array[n] over the array.
-// 2: Compare the current element (key) to its predecessor.
-// 3: If the key element is smaller than its predecessor, compare it to the elements before.
-// Move the greater elements one position up to make space for the swapped element.
-
-// Procedures
-// It sorts from left to right
-// First loop will run n-1 times, and will start from 1st index to nth index
-// Second loop will run [1, ..., (n-3), (n-2), (n-1)] times, and will start from 0th index to (n-1)th index
-
+// Insertion sort: take each item and slide it back into place.
+//
+// Like sorting playing cards in your hand. The left part is sorted. Take the
+// next item, shift every bigger item in the sorted part one step right, and
+// drop the item into the gap.
+//
+// Cost: O(n^2) time, but O(n) when the slice is almost sorted. O(1) memory.
+//
+// Real use:
+//   - Small or nearly sorted slices. Go's sort uses it for short runs, because
+//     on tiny inputs it beats the fancy sorts.
+//
+// Run: go run ./10-sorting/03-insertion
 package main
 
 import (
 	"fmt"
 )
 
-// *Time complexity of this InsertionSort is O(n^2) [Quadratic]
-// *Space complexity of this InsertionSort is O(1)
+// *Time complexity of this insertionSort is O(n^2) [Quadratic]
+// *Space complexity of this insertionSort is O(1)
 
-func InsertionSort(array []int) []int {
+// insertionSort sorts array in place, smallest first, and returns it.
+func insertionSort(array []int) []int {
 	n := len(array)
 
 	for i := 1; i < n; i++ {
@@ -48,10 +44,11 @@ func InsertionSort(array []int) []int {
 	return array
 }
 
+// main sorts a small slice and prints it before and after.
 func main() {
 	arr := []int{9, 8, 7, 6, 5, 4, 3, 2, 1}
 	fmt.Println("Unsorted array:", arr)
 
-	sortedArray := InsertionSort(arr)
+	sortedArray := insertionSort(arr)
 	fmt.Println("Sorted array:", sortedArray)
 }

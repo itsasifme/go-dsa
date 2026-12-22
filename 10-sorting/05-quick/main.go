@@ -1,7 +1,25 @@
+// Quick sort: pick a pivot, put smaller items left of it, then repeat.
+//
+// Partition: choose a pivot (here the last item) and move every item that
+// is smaller or equal to the left. Now the pivot is in its final place.
+// Sort the left and right parts the same way. It sorts in place.
+//
+// Cost: O(n log n) time on average. O(n^2) in the worst case, when the
+// pivot is always the smallest or biggest (for example, on sorted input
+// with the last item as pivot). Picking a random or middle pivot avoids
+// that. O(log n) stack on average.
+//
+// Real use:
+//   - The usual choice for sorting arrays in memory. Go's sort uses a
+//     quick sort variant (pdqsort).
+//
+// Run: go run ./10-sorting/05-quick
 package main
 
 import "fmt"
 
+// partition moves every item <= the pivot (arr[end]) to the left, puts the
+// pivot right after them, and returns the pivot's index.
 func partition(arr []int, start, end int) int {
 	// Choose the rightmost element as the pivot
 	pivot := arr[end]
@@ -28,6 +46,7 @@ func partition(arr []int, start, end int) int {
 	return i + 1
 }
 
+// quickSort sorts arr[start..end] in place.
 func quickSort(arr []int, start, end int) {
 	if start < end {
 		// Partition the array into two parts and get the pivot index
@@ -47,6 +66,7 @@ func quickSort(arr []int, start, end int) {
 
 }
 
+// main sorts a small slice, printing each partition step.
 func main() {
 	// Test the Quick Sort algorithm
 	arr := []int{12, 4, 5, 6, 7, 3, 1, 15}
