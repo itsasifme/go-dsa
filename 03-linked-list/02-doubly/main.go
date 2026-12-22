@@ -1,18 +1,37 @@
+// Doubly linked list: each node points to the next and the previous node.
+//
+// Like 01-singly, but every node also has a prev pointer. So you can walk
+// both ways, and insert before a node without searching for the one before
+// it. The cost is one more pointer per node, and more pointers to keep
+// right on every insert and delete.
+//
+// Cost:
+//   - insert at the beginning, before or after a node you have: O(1)
+//   - insert at the end, delete, search: O(n), because the list has no tail
+//     (03-doubly-with-tail fixes the end)
+//
+// Real use:
+//   - LRU caches: a map finds the node, and the list moves it to the front in O(1).
+//   - Go's container/list is a doubly linked list.
+//
+// Run: go run ./03-linked-list/02-doubly
 package main
 
 import "fmt"
 
+// Node holds a value and pointers to the previous and next nodes.
 type Node struct {
 	prev *Node
 	data int
 	next *Node
 }
 
+// DoublyLinkedList keeps only the first node. An empty list has a nil head.
 type DoublyLinkedList struct {
 	head *Node
 }
 
-// Insert at the beginning of the doubly linked list
+// insertAtBeginning adds a node in front of head and makes it the new head.
 func (list *DoublyLinkedList) insertAtBeginning(data int) {
 	newNode := &Node{
 		prev: nil,
@@ -27,7 +46,7 @@ func (list *DoublyLinkedList) insertAtBeginning(data int) {
 	list.head = newNode
 }
 
-// Insert at the end of the doubly linked list
+// insertAtEnd walks to the last node and links a new node after it.
 func (list *DoublyLinkedList) insertAtEnd(data int) {
 	newNode := &Node{
 		prev: nil,
@@ -50,7 +69,8 @@ func (list *DoublyLinkedList) insertAtEnd(data int) {
 	current.next = newNode
 }
 
-// Insert after a given node in the doubly linked list
+// insertAfter links a new node right after node, fixing the prev and next
+// pointers on both sides. It does nothing if node is nil.
 func (list *DoublyLinkedList) insertAfter(node *Node, data int) {
 	if node == nil {
 		return
@@ -69,10 +89,12 @@ func (list *DoublyLinkedList) insertAfter(node *Node, data int) {
 	node.next = newNode
 }
 
-// Insert before a given node in the doubly linked list
+// insertBefore links a new node right before node. If node was the head,
+// the new node becomes the head.
 func (list *DoublyLinkedList) insertBefore(node *Node, data int) {
 	if node == nil {
 		fmt.Println("Invalid node provided!")
+		return
 	}
 
 	newNode := &Node{
@@ -83,12 +105,15 @@ func (list *DoublyLinkedList) insertBefore(node *Node, data int) {
 
 	if node.prev != nil {
 		node.prev.next = newNode
+	} else {
+		list.head = newNode // node was the head, so the new node is the head now
 	}
 
 	node.prev = newNode
 }
 
-// Delete a node from the doubly linked list by data value
+// deleteNode unlinks node from the list. It returns false if node isn't in
+// the list.
 func (l *DoublyLinkedList) deleteNode(node *Node) bool {
 	if node == nil || l.head == nil {
 		return false
@@ -124,7 +149,8 @@ func (l *DoublyLinkedList) deleteNode(node *Node) bool {
 	return isDeleted
 }
 
-// Delete a node by data from the doubly linked list by data value
+// deleteNodeByData unlinks the first node that holds data. It returns false
+// if no node holds it.
 func (list *DoublyLinkedList) deleteNodeByData(data int) bool {
 	if list.head == nil {
 		return false
@@ -161,7 +187,7 @@ func (list *DoublyLinkedList) deleteNodeByData(data int) bool {
 	return isDeleted
 }
 
-// Traverse forward prints the elements of the doubly linked list in forward order
+// traverseForward prints every value from head to the end.
 func (list *DoublyLinkedList) traverseForward() {
 	fmt.Print("Forward traversal: ")
 
@@ -173,7 +199,8 @@ func (list *DoublyLinkedList) traverseForward() {
 	fmt.Println()
 }
 
-// Traverse backward prints the elements of the doubly linked list in backward order
+// traverseBackward walks to the last node, then prints every value back to
+// head using prev.
 func (list *DoublyLinkedList) traverseBackward() {
 	fmt.Print("Backward traversal: ")
 
@@ -191,6 +218,8 @@ func (list *DoublyLinkedList) traverseBackward() {
 	fmt.Println()
 }
 
+// main builds a list with every kind of insert, prints it both ways, deletes
+// a few nodes, and prints it again.
 func main() {
 	list := DoublyLinkedList{}
 

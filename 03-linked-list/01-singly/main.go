@@ -1,19 +1,40 @@
+// Singly linked list: nodes in a chain, each pointing to the next.
+//
+// Each node holds a value and a pointer to the next node. The list only
+// keeps the first node (head). To reach any other node you walk from head,
+// one next at a time. The last node's next is nil.
+//
+// Unlike a slice, adding or removing a node doesn't shift the others. You
+// only change one or two pointers.
+//
+// Cost:
+//   - insert at the beginning, or after a node you already have: O(1)
+//   - insert at the end, delete, search: O(n), because you walk from head
+//
+// Real use:
+//   - Building block for stacks, queues and hash map buckets (04-hash-map).
+//   - In Go you rarely need one: a slice is usually faster. container/list
+//     has a ready-made doubly linked list.
+//
+// Run: go run ./03-linked-list/01-singly
 package main
 
 import (
 	"fmt"
 )
 
+// Node is one link in the chain: a value and a pointer to the next node.
 type Node struct {
 	data int
 	next *Node
 }
 
+// LinkedList keeps only the first node. An empty list has a nil head.
 type LinkedList struct {
 	head *Node
 }
 
-// Insert at the beginning of the linked list
+// insertAtBeginning adds a node in front of head and makes it the new head.
 func (list *LinkedList) insertAtBeginning(data int) {
 	newNode := &Node{
 		data: data,
@@ -23,7 +44,7 @@ func (list *LinkedList) insertAtBeginning(data int) {
 	list.head = newNode
 }
 
-// Insert at the end of the linked list
+// insertAtEnd walks to the last node and links a new node after it.
 func (list *LinkedList) insertAtEnd(data int) {
 	newNode := &Node{
 		data: data,
@@ -43,7 +64,7 @@ func (list *LinkedList) insertAtEnd(data int) {
 	current.next = newNode
 }
 
-// Insert after a given node in the linked list
+// insertAfter links a new node right after node. It does nothing if node is nil.
 func (list *LinkedList) insertAfter(node *Node, data int) {
 	if node == nil {
 		fmt.Println("Invalid node provided")
@@ -58,7 +79,8 @@ func (list *LinkedList) insertAfter(node *Node, data int) {
 	node.next = newNode
 }
 
-// Delete a node from the linked list
+// deleteNode unlinks node from the list. It returns false if node isn't in
+// the list.
 func (list *LinkedList) deleteNode(node *Node) bool {
 	if node == nil || list.head == nil {
 		return false
@@ -85,7 +107,8 @@ func (list *LinkedList) deleteNode(node *Node) bool {
 	return isDeleted
 }
 
-// Delete a node by data from the linked list
+// deleteNodeByData unlinks the first node that holds data. It returns false
+// if no node holds it.
 func (list *LinkedList) deleteNodeByData(data int) bool {
 	if list.head == nil {
 		return false
@@ -112,7 +135,7 @@ func (list *LinkedList) deleteNodeByData(data int) bool {
 	return isDeleted
 }
 
-// Traverse the linked list
+// traverse prints every value from head to the end.
 func (list *LinkedList) traverse() {
 	fmt.Print("Traversal: ")
 
@@ -124,6 +147,8 @@ func (list *LinkedList) traverse() {
 	fmt.Println()
 }
 
+// main builds a list with every kind of insert, prints it, deletes a few
+// nodes, and prints it again.
 func main() {
 	list := LinkedList{}
 

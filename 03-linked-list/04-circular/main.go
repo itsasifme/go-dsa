@@ -1,17 +1,37 @@
+// Circular linked list: the last node points back to the first.
+//
+// Like 01-singly, but the chain is a ring: the last node's next is head,
+// not nil. A list with one node points to itself. Walking the list stops
+// when you get back to head, not at nil, or it would loop forever.
+//
+// Cost:
+//   - insert after a node you have: O(1)
+//   - insert at the beginning or end: O(n) here, to find the last node and
+//     keep the ring closed (keeping a tail pointer would make them O(1))
+//   - delete, search: O(n)
+//
+// Real use:
+//   - Round-robin: take turns between players, servers or tasks forever.
+//
+// Run: go run ./03-linked-list/04-circular
 package main
 
 import "fmt"
 
+// Node is one link in the ring: a value and a pointer to the next node.
 type Node struct {
 	data int
 	next *Node
 }
 
+// CircularLinkedList keeps one node of the ring as head. An empty list has a
+// nil head.
 type CircularLinkedList struct {
 	head *Node
 }
 
-// Insert at the beginning of the circular linked list
+// insertAtBeginning adds a node before head, points the last node at it, and
+// makes it the new head.
 func (list *CircularLinkedList) insertAtBeginning(data int) {
 	newNode := &Node{
 		data: data,
@@ -32,7 +52,7 @@ func (list *CircularLinkedList) insertAtBeginning(data int) {
 	list.head = newNode
 }
 
-// Insert at the end of the circular linked list
+// insertAtEnd links a new node after the last node and points it back at head.
 func (list *CircularLinkedList) insertAtEnd(data int) {
 	newNode := &Node{
 		data: data,
@@ -52,7 +72,7 @@ func (list *CircularLinkedList) insertAtEnd(data int) {
 	current.next = newNode
 }
 
-// Insert after a given node in the circular linked list
+// insertAfter links a new node right after node. It does nothing if node is nil.
 func (list *CircularLinkedList) insertAfter(node *Node, data int) {
 	if node == nil {
 		fmt.Println("Invalid node provided")
@@ -67,7 +87,8 @@ func (list *CircularLinkedList) insertAfter(node *Node, data int) {
 	node.next = newNode
 }
 
-// Delete a node from the circular linked list
+// deleteNode unlinks node. If it was head, the last node is pointed at the
+// new head to keep the ring closed. It returns false if node isn't found.
 func (list *CircularLinkedList) deleteNode(node *Node) bool {
 	if node == nil || list.head == nil {
 		return false
@@ -104,7 +125,8 @@ func (list *CircularLinkedList) deleteNode(node *Node) bool {
 	return isDeleted
 }
 
-// Delete a node by data from the circular linked list
+// deleteNodeByData unlinks the first node that holds data, keeping the ring
+// closed. It returns false if no node holds it.
 func (list *CircularLinkedList) deleteNodeByData(data int) bool {
 	if list.head == nil {
 		return false
@@ -120,8 +142,8 @@ func (list *CircularLinkedList) deleteNodeByData(data int) bool {
 				current = current.next
 			}
 
-			current.next = current.next.next
-			list.head = current.next.next
+			current.next = list.head.next
+			list.head = current.next
 		}
 		return true
 	}
@@ -141,7 +163,7 @@ func (list *CircularLinkedList) deleteNodeByData(data int) bool {
 	return isDeleted
 }
 
-// Traverse the circular linked list
+// traverse prints every value once, stopping when it gets back to head.
 func (list *CircularLinkedList) traverse() {
 	if list.head == nil {
 		fmt.Println("Circular linked list is empty.")
@@ -161,6 +183,8 @@ func (list *CircularLinkedList) traverse() {
 	fmt.Println()
 }
 
+// main builds a ring with every kind of insert, prints it, deletes a few
+// nodes, and prints it again.
 func main() {
 	list := CircularLinkedList{}
 
